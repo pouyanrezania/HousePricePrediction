@@ -1,6 +1,6 @@
 # Atlanta Housing Market | Monthly Price Forecasts
 
-**[Project and Code Explain Step by Step](project%20and%20code%20explain%20step%20by%20step.md)**
+**[Step by Step](step%20by%20step.md)**
 
 My question was whether XGBoost could beat a simple estimate of next month's change in Atlanta's home price index.
 
