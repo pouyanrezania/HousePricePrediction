@@ -1,6 +1,6 @@
-# Atlanta Housing Market | Monthly Price Forecasts
+# Atlanta Housing | Testing a Monthly Price Index Forecast
 
-**[Step by Step](step%20by%20step.md)**
+[My interview walkthrough](step%20by%20step.md) · [Portfolio](https://github.com/pouyanrezania)
 
 My question was whether XGBoost could beat a simple estimate of next month's change in Atlanta's home price index.
 
@@ -37,5 +37,3 @@ python3 house_price_prediction.py
 I kept my [original housing report](House_Price_Prediction_Report.pdf) and [earlier Colab code](https://github.com/pouyanrezania/HousePricePrediction/blob/ce21b2482b109d385a3be940e71e9c2750f8f652/house_price_prediction.py) for context. That version used different inputs. The table above belongs to the new index experiment.
 
 Source: S&P Dow Jones Indices LLC, via Federal Reserve Bank of St. Louis, FRED (ATXRNSA). The source series is retrieved when you run the script.
-
-[More projects by Pouyan Rezania](https://github.com/pouyanrezania)
