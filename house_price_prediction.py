@@ -13,6 +13,7 @@ data = pd.read_csv(
 price = data.set_index("observation_date").ATXRNSA.sort_index().loc["1991":"2024"]
 assert price.index.equals(pd.date_range("1991-01-01", "2024-12-01", freq="MS"))
 assert price.notna().all()
+# Predict a change in index points.
 change = price.diff()
 # Each row represents the month being predicted.
 table = pd.DataFrame(
@@ -32,7 +33,7 @@ model = XGBRegressor(
 )
 model.fit(train[x], train.change)
 predictions = {
-    "no_change": test.change * 0,
+    "no_change": pd.Series(0.0, index=test.index),
     "repeat_change": test.last_change,
     "xgboost": model.predict(test[x]),
 }
