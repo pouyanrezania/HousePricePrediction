@@ -12,7 +12,7 @@
 
 ## A closer look at the code
 
-- `price.diff()`: Changes in the index are the target. this is not a forecast of a property's dollar value.
+- `price.diff()`: Changes in the index are the target. This is not a forecast of a property's dollar value.
 - `change.shift(1)`: The most recent predictor comes from the prior month, not the month being predicted.
 - `change.shift(1).rolling(3).mean()`: The three-month average uses already-observed monthly changes only.
 - `change.shift(12)`: Adds the change from the same month one year earlier as a seasonal reference.
