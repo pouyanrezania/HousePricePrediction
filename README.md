@@ -1,5 +1,7 @@
 # Atlanta Housing Market | Monthly Price Forecasts
 
+**[Interview walkthrough + line-by-line explanation of the main Python script](INTERVIEW_CODE_WALKTHROUGH.md)**
+
 My question was whether XGBoost could beat a simple estimate of next month's change in Atlanta's home price index.
 
 ![Forecasting the Atlanta home price index](results.svg)
