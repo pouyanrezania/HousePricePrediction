@@ -1,0 +1,4 @@
+method,months,mae_index_points
+no_change,36,1.8790
+repeat_change,36,0.8935
+xgboost,36,0.9392

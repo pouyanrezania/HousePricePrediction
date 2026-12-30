@@ -1,68 +1,35 @@
-# House Price Prediction Using Machine Learning
+# Atlanta Housing Market | Monthly Price Forecasts
 
-This project predicts house price changes in the Atlanta-Marietta area using Zillow home value data and mortgage rate data.
+My question was whether XGBoost could beat a simple estimate of next month's change in Atlanta's home price index.
 
-## Project Goal
+**Repeating the previous month's change worked best in this test.** I evaluated the same 36 months for all three methods.
 
-The goal of this project is to compare different machine learning models for house price prediction and find which model gives the lowest prediction error.
+| Method | Mean absolute error in index points |
+|---|---:|
+| Assume no change | 1.8790 |
+| Repeat the previous change | 0.8935 |
+| XGBoost | 0.9392 |
 
-## Dataset
+## How I set up the test
 
-The project uses:
+1. I used the monthly [Atlanta home price index from FRED](https://fred.stlouisfed.org/series/ATXRNSA) for 1991–2024. My script checks for missing months before calculating changes.
+2. Taking the difference between consecutive values gave me the change I wanted to predict. I used the previous change, the average of the prior three changes, the change a year earlier and the calendar month.
+3. I trained through December 2021. For each month in 2022–2024 I used earlier observations, keeping the fitted model fixed.
+4. I compared absolute errors in index points. A difference of 0.0457 points between the best two methods is small. I'd test other periods before choosing a model.
 
-- Zillow home value data
-- Mortgage rate data from FRED
-- Time-series housing data with lag features
+This exercise assumes the previous month's index is available. In practice I would account for publication delays and revisions. The series represents a market index, so these errors cannot be interpreted as dollar errors on individual homes.
 
-## Models Used
+## Run
 
-- Linear Regression
-- Ridge Regression
-- Lasso Regression
-- Random Forest
-- XGBoost
-- Neural Network / MLP
-- LSTM
+~~~bash
+python3 -m pip install -r requirements.txt
+python3 house_price_prediction.py
+~~~
 
-## Main Result
+[Code](house_price_prediction.py) · [Test results](backtest.csv). The script reads FRED series ATXRNSA online. To use a saved CSV, append its path. Use columns observation_date and ATXRNSA. Revisions can change results.
 
-The best model was XGBoost after using target transformation to predict price changes instead of absolute prices.
+## Earlier project
 
-Best result:
+I kept my [original housing report](House_Price_Prediction_Report.pdf) and [earlier Colab code](https://github.com/pouyanrezania/HousePricePrediction/blob/ce21b2482b109d385a3be940e71e9c2750f8f652/house_price_prediction.py) for context. That version used different inputs. The table above belongs to the new index experiment.
 
-- XGBoost MAE: about $1,166
-- XGBoost RMSE: about $1,797
-
-## Skills Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- XGBoost
-- Feature Engineering
-- Time-Series Preprocessing
-- Model Evaluation
-
-## How to Run
-
-1. Upload the dataset files into Google Colab:
-   - `zillow home value.xlsx`
-   - `multivariate time.csv`
-   - `MORTGAGE.csv`
-
-2. Run:
-
-```python
-python house_price_prediction.py
-```
-
-Or open the code in Google Colab and run each cell.
-
-## Files
-
-- `house_price_prediction.py` - main project code
-- `House_Price_Prediction_Report.pdf` - final project report
-- `requirements.txt` - Python libraries
-- `.gitignore` - files to ignore in GitHub
+Source: S&P Dow Jones Indices LLC, via Federal Reserve Bank of St. Louis, FRED (ATXRNSA). The source series is retrieved when you run the script.
