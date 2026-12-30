@@ -30,58 +30,50 @@ The target is a change in an index, not a dollar home price. I used past changes
 
 ## Main source file: `house_price_prediction.py`
 
-The table follows the actual file **line by line**, including imports, comments and lines that continue a longer expression. For multiline Python statements, read adjacent rows together. Explanations describe what the code does and why that operation belongs in the analysis.
+The table follows the source file in order and keeps the original line numbers. Empty lines and closing punctuation are omitted; read multiline expressions together.
 
 | Line | Code | What it does and why I used it |
 |---:|---|---|
-| 1 | `"""Backtest next month's change in Atlanta's home price index."""` | Module or function description, included to explain the purpose of this code. |
-| 2 | ` ` | Blank line separating logical steps for readability. |
-| 3 | `from pathlib import Path` | Imports Path from pathlib so this script can use those functions or models. |
-| 4 | `import sys` | Imports sys for the data-processing or program operations used below. |
-| 5 | `import pandas as pd` | Imports pandas as pd for the data-processing or program operations used below. |
-| 6 | `from sklearn.metrics import mean_absolute_error` | Imports mean_absolute_error from sklearn.metrics so this script can use those functions or models. |
-| 7 | `from xgboost import XGBRegressor` | Imports XGBRegressor from xgboost so this script can use those functions or models. |
-| 8 | ` ` | Blank line separating logical steps for readability. |
-| 9 | `source = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ATXRNSA"` | Assigns the expression "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ATXRNSA" to source; this prepares a value used by the next analysis step. |
-| 10 | `data = pd.read_csv(` | Reads the specified CSV into data for analysis. |
-| 11 | `    sys.argv[1] if len(sys.argv) &gt; 1 else source, parse_dates=["observation_date"]` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 12 | `)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 13 | `price = data.set_index("observation_date").ATXRNSA.sort_index().loc["1991":"2024"]` | Assigns the expression data.set_index("observation_date").ATXRNSA.sort_index().loc["1991":"2024"] to price; this prepares a value used by the next analysis step. |
-| 14 | `assert price.index.equals(pd.date_range("1991-01-01", "2024-12-01", freq="MS"))` | Checks price.index.equals(pd.date_range("1991-01-01", "2024-12-01", freq="MS")) to catch an unexpected data or pipeline condition early. |
-| 15 | `assert price.notna().all()` | Checks price.notna().all() to catch an unexpected data or pipeline condition early. |
-| 16 | `change = price.diff()` | Changes in the index are the target; this is not a forecast of a property's dollar value. |
-| 17 | `# Each row represents the month being predicted.` | Documents the reason for the next operation:  |
-| 18 | `table = pd.DataFrame(` | Creates a structured pandas table called table to organize features or results. |
-| 19 | `    {` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 20 | `        "last_change": change.shift(1),` | The most recent predictor comes from the prior month, not the month being predicted. |
-| 21 | `        "quarter": change.shift(1).rolling(3).mean(),` | The most recent predictor comes from the prior month, not the month being predicted. |
-| 22 | `        "last_year": change.shift(12),` | Adds the change from the same month one year earlier as a seasonal reference. |
-| 23 | `        "month": price.index.month,` | Specifies a named input field, output column, option, or text value used by the surrounding statement. |
-| 24 | `        "change": change,` | Specifies a named input field, output column, option, or text value used by the surrounding statement. |
-| 25 | `    }` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 26 | `).dropna()` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 27 | `train = table.loc[:"2021"]` | The time-based cutoff keeps 2022 onward out of training. |
-| 28 | `test = table.loc["2022":]` | Assigns the expression table.loc["2022":] to test; this prepares a value used by the next analysis step. |
-| 29 | `x = ["last_change", "quarter", "last_year", "month"]` | Assigns the expression ["last_change", "quarter", "last_year", "month"] to x; this prepares a value used by the next analysis step. |
-| 30 | `model = XGBRegressor(` | Assigns the expression XGBRegressor( to model; this prepares a value used by the next analysis step. |
-| 31 | `    n_estimators=100, max_depth=2, learning_rate=0.05, random_state=42, n_jobs=1` | Assigns the expression 100, max_depth=2, learning_rate=0.05, random_state=42, n_jobs=1 to n_estimators; this prepares a value used by the next analysis step. |
-| 32 | `)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 33 | `model.fit(train[x], train.change)` | Fits model on the specified training inputs and labels; this is the learning step. |
-| 34 | `predictions = {` | Assigns the expression { to predictions; this prepares a value used by the next analysis step. |
-| 35 | `    "no_change": test.change * 0,` | Specifies a named input field, output column, option, or text value used by the surrounding statement. |
-| 36 | `    "repeat_change": test.last_change,` | Specifies a named input field, output column, option, or text value used by the surrounding statement. |
-| 37 | `    "xgboost": model.predict(test[x]),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 38 | `}` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 39 | `rows = []` | Assigns the expression [] to rows; this prepares a value used by the next analysis step. |
-| 40 | `for method, estimate in predictions.items():` | Loops over predictions.items(), assigning each item to method, estimate so the same operation runs for every item. |
-| 41 | `    error = mean_absolute_error(test.change, estimate)` | Assigns the expression mean_absolute_error(test.change, estimate) to error; this prepares a value used by the next analysis step. |
-| 42 | `    rows.append([method, len(test), error])` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 43 | `report = pd.DataFrame(rows, columns=["method", "months", "mae_index_points"])` | The evaluation unit is index points, which must not be described as dollars. |
-| 44 | `print(report)` | Prints a check or result so I can inspect what the run produced. |
-| 45 | `report.to_csv(` | Exports the report results to CSV so they can be reviewed independently of the code. |
-| 46 | `    Path(__file__).with_name("backtest.csv"), index=False, float_format="%.4f"` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 47 | `)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 48 | ` ` | Blank line separating logical steps for readability. |
+| 1 | `"""Backtest next month's change in Atlanta's home price index."""` | States the purpose of this script or function for readers of the source. |
+| 3 | `from pathlib import Path` | Makes Path available from pathlib for the operations in this script. |
+| 4 | `import sys` | Makes sys available from the installed Python package for the operations in this script. |
+| 5 | `import pandas as pd` | Makes pandas as pd available from the installed Python package for the operations in this script. |
+| 6 | `from sklearn.metrics import mean_absolute_error` | Makes mean_absolute_error available from sklearn.metrics for the operations in this script. |
+| 7 | `from xgboost import XGBRegressor` | Makes XGBRegressor available from xgboost for the operations in this script. |
+| 9 | `source = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ATXRNSA"` | Selects the Atlanta house-price index series rather than individual property sale prices. |
+| 10 | `data = pd.read_csv(` | Reads the selected CSV columns into a pandas table, keeping source loading separate from transformations. |
+| 11 | `    sys.argv[1] if len(sys.argv) &gt; 1 else source, parse_dates=["observation_date"]` | Executes or configures sys.argv[1] if len(sys.argv) > 1 else source, parse_dates=["observation_date"] within the current processing step. |
+| 13 | `price = data.set_index("observation_date").ATXRNSA.sort_index().loc["1991":"2024"]` | Selects the Atlanta house-price index series rather than individual property sale prices. |
+| 14 | `assert price.index.equals(pd.date_range("1991-01-01", "2024-12-01", freq="MS"))` | Fails early if price.index.equals(pd.date_range("1991-01-01", "2024-12-01", freq="MS")) is false, preventing an unexpected input from silently reaching the report. |
+| 15 | `assert price.notna().all()` | Fails early if price.notna().all() is false, preventing an unexpected input from silently reaching the report. |
+| 16 | `change = price.diff()` | Defines the prediction target as the month-to-month change in the index. |
+| 17 | `# Each row represents the month being predicted.` | Each row represents the month being predicted. This documents the choice immediately below. |
+| 18 | `table = pd.DataFrame(` | Constructs a table of intermediate features or reported results. |
+| 19 | `    {` | Executes or configures { within the current processing step. |
+| 20 | `        "last_change": change.shift(1),` | Uses the previous month's change, which is known before the current month. |
+| 21 | `        "quarter": change.shift(1).rolling(3).mean(),` | Uses the previous month's change, which is known before the current month. |
+| 22 | `        "last_year": change.shift(12),` | Uses the change from 12 months earlier to capture a seasonal reference. |
+| 23 | `        "month": price.index.month,` | Specifies "month": price.index.month as an input field, configuration value, or output label for the surrounding statement. |
+| 24 | `        "change": change,` | Specifies "change": change as an input field, configuration value, or output label for the surrounding statement. |
+| 26 | `).dropna()` | Removes rows with missing required fields before fitting or evaluation. |
+| 27 | `train = table.loc[:"2021"]` | Trains on observations through 2021, leaving later years for evaluation. |
+| 28 | `test = table.loc["2022":]` | Reserves 2022 onward as the out-of-time test period. |
+| 29 | `x = ["last_change", "quarter", "last_year", "month"]` | Stores ["last_change", "quarter", "last_year", "month"] in x; this value is used by the following analysis step. |
+| 30 | `model = XGBRegressor(` | Stores XGBRegressor( in model; this value is used by the following analysis step. |
+| 31 | `    n_estimators=100, max_depth=2, learning_rate=0.05, random_state=42, n_jobs=1` | Stores 100, max_depth=2, learning_rate=0.05, random_state=42, n_jobs=1 in n_estimators; this value is used by the following analysis step. |
+| 33 | `model.fit(train[x], train.change)` | Fits the model using the explicitly supplied training features and targets. |
+| 34 | `predictions = {` | Stores { in predictions; this value is used by the following analysis step. |
+| 35 | `    "no_change": test.change * 0,` | A zero-change baseline tests whether the model improves on assuming the index stays flat. |
+| 36 | `    "repeat_change": test.last_change,` | A naive baseline assumes next month's change equals the previous month's. |
+| 37 | `    "xgboost": model.predict(test[x]),` | Generates predictions on the supplied feature rows for later error measurement. |
+| 39 | `rows = []` | Stores [] in rows; this value is used by the following analysis step. |
+| 40 | `for method, estimate in predictions.items():` | Repeats the following operation for each method, estimate taken from predictions.items(). |
+| 41 | `    error = mean_absolute_error(test.change, estimate)` | Stores mean_absolute_error(test.change, estimate) in error; this value is used by the following analysis step. |
+| 42 | `    rows.append([method, len(test), error])` | Executes or configures rows.append([method, len(test), error]) within the current processing step. |
+| 43 | `report = pd.DataFrame(rows, columns=["method", "months", "mae_index_points"])` | Reports errors in index points, not dollars. |
+| 44 | `print(report)` | Executes or configures print(report) within the current processing step. |
+| 45 | `report.to_csv(` | Exports the resulting table as CSV so the calculation can be checked independently. |
+| 46 | `    Path(__file__).with_name("backtest.csv"), index=False, float_format="%.4f"` | Executes or configures Path(__file__).with_name("backtest.csv"), index=False, float_format="%.4f" within the current processing step. |
 
 
 ## Notes on interpretation
